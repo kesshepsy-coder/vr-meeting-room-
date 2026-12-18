@@ -3,327 +3,1293 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+
   <title>Natural Executive | VR Meeting Room</title>
+
   <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+
   <style>
-    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
-    #help { position: fixed; z-index: 10; left: 14px; bottom: 16px;
-      color: #fff; font: 12px Arial,sans-serif; background: #26342dcc;
-      padding: 10px 13px; border-radius: 6px; pointer-events: none; }
-    #move { position: fixed; right: 15px; top: 15px; z-index: 10;
-      display: grid; grid-template-columns: repeat(3, 38px); gap: 4px; }
-    #move button { width: 38px; height: 38px; border: 1px solid #fff8;
-      border-radius: 6px; background: #26342ddd; color: white;
-      font-size: 18px; touch-action: none; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    #help {
+      position: fixed;
+      z-index: 10;
+      left: 14px;
+      bottom: 16px;
+      color: #fff;
+      font: 12px Arial, sans-serif;
+      background: #26342dcc;
+      padding: 10px 13px;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+
+    #move {
+      position: fixed;
+      right: 15px;
+      top: 15px;
+      z-index: 10;
+      display: grid;
+      grid-template-columns: repeat(3, 38px);
+      gap: 4px;
+    }
+
+    #move button {
+      width: 38px;
+      height: 38px;
+      border: 1px solid #fff8;
+      border-radius: 6px;
+      background: #26342ddd;
+      color: white;
+      font-size: 18px;
+      touch-action: none;
+    }
+
+    #mode {
+      position: fixed;
+      top: 15px;
+      left: 14px;
+      z-index: 12;
+      border: 1px solid #ffffff88;
+      border-radius: 7px;
+      background: #203d34;
+      color: white;
+      padding: 13px;
+      font: bold 14px Arial;
+      cursor: pointer;
+    }
+
+    @media(max-width:540px) {
+      #help {
+        max-width: 52%;
+        font-size: 10px;
+      }
+    }
   </style>
 </head>
+
 <body>
-  <a-scene background="color: #d9e8f0"
+
+  <button id="mode" disabled>
+    Start presentation
+  </button>
+
+  <a-scene
+    background="color: #d9e8f0"
     renderer="antialias: true; colorManagement: true; physicallyCorrectLights: false"
-    shadow="type: pcfsoft" vr-mode-ui="enabled: true">
+    shadow="type: pcfsoft"
+    vr-mode-ui="enabled: true">
+
     <a-assets id="assets" timeout="15000"></a-assets>
+
     <a-entity id="room"></a-entity>
 
-    <!-- White ceiling illumination and soft fill -->
-    <a-light type="ambient" color="#ffffff" intensity="0.52"></a-light>
-    <a-light type="directional" color="#ffffff" intensity="0.8"
-      position="-3 3 4" target="#table-target"
-      light="castShadow: true; shadowMapWidth: 2048; shadowMapHeight: 2048; shadowCameraLeft: -6; shadowCameraRight: 6; shadowCameraTop: 6; shadowCameraBottom: -6; shadowBias: -0.0003"></a-light>
-    <a-light type="point" position="0 2.85 -2.3" intensity="0.5"
-      distance="10" decay="1"></a-light>
-    <a-light type="point" position="0 2.85 2.2" intensity="0.5"
-      distance="10" decay="1"></a-light>
-    <a-entity id="table-target" position="0 0.75 0"></a-entity>
-    <a-camera id="camera" position="-0.30 1.65 3.62" fov="78"
-      look-controls="touchEnabled: true" wasd-controls="acceleration: 14"></a-camera>
+    <!-- WHITE LIGHTING -->
+
+    <a-light
+      type="ambient"
+      color="#ffffff"
+      intensity="0.52">
+    </a-light>
+
+    <a-light
+      type="directional"
+      color="#ffffff"
+      intensity="0.8"
+      position="-3 3 4"
+      target="#table-target"
+      light="castShadow: true;
+      shadowMapWidth: 2048;
+      shadowMapHeight: 2048;
+      shadowCameraLeft: -6;
+      shadowCameraRight: 6;
+      shadowCameraTop: 6;
+      shadowCameraBottom: -6;
+      shadowBias: -0.0003">
+    </a-light>
+
+    <a-light
+      type="point"
+      position="0 2.85 -2.3"
+      intensity="0.5"
+      distance="10"
+      decay="1">
+    </a-light>
+
+    <a-light
+      type="point"
+      position="0 2.85 2.2"
+      intensity="0.5"
+      distance="10"
+      decay="1">
+    </a-light>
+
+    <a-entity
+      id="table-target"
+      position="0 0.75 0">
+    </a-entity>
+
+    <!-- CAMERA -->
+
+    <a-camera
+      id="camera"
+      position="-0.30 1.65 3.62"
+      fov="78"
+      look-controls="touchEnabled: true"
+      wasd-controls="acceleration: 14">
+    </a-camera>
+
   </a-scene>
-  <div id="help">Drag to look around · WASD or arrow buttons to walk</div>
+
+  <div id="help">
+    Drag to look around · WASD or arrow buttons to walk
+  </div>
+
   <div id="move" aria-label="Movement controls">
-    <span></span><button data-dir="forward" aria-label="Forward">↑</button><span></span>
+    <span></span>
+    <button data-dir="forward" aria-label="Forward">↑</button>
+    <span></span>
     <button data-dir="left" aria-label="Left">←</button>
     <button data-dir="back" aria-label="Back">↓</button>
     <button data-dir="right" aria-label="Right">→</button>
   </div>
 
   <script>
+
   // NATURAL EXECUTIVE MEETING ROOM
-  // All geometry, finishes and decorative graphics are created in this file.
-  // The only external dependency is the A-Frame library above.
+  // SMART INTERACTIVE VR ENVIRONMENT
+
   const room = document.getElementById('room');
   const assets = document.getElementById('assets');
   const scene = document.querySelector('a-scene');
   const camera = document.getElementById('camera');
+
   let seed = 821;
+
   function rand() {
     seed = (seed * 1664525 + 1013904223) >>> 0;
     return seed / 4294967296;
   }
+
+  // MATERIAL AND TEXTURE GENERATOR
+
   function texture(id, w, h, draw) {
     const canvas = document.createElement('canvas');
-    canvas.width = w; canvas.height = h;
+
+    canvas.width = w;
+    canvas.height = h;
+
     draw(canvas.getContext('2d'), w, h);
+
     const img = document.createElement('img');
-    img.id = id; img.src = canvas.toDataURL('image/png');
+
+    img.id = id;
+    img.src = canvas.toDataURL('image/png');
+
     assets.appendChild(img);
+
     return '#' + id;
   }
+
+  // NATURAL OAK WOOD
+
   const oak = texture('oak', 512, 1024, (c,w,h) => {
-    c.fillStyle = '#b99a78'; c.fillRect(0,0,w,h);
+
+    c.fillStyle = '#b99a78';
+    c.fillRect(0,0,w,h);
+
     for (let i=0;i<1250;i++) {
-      const x=rand()*w; c.strokeStyle=rand()>.5?'rgba(74,45,28,.10)':'rgba(253,228,192,.15)';
-      c.lineWidth=0.3+rand()*2.5; c.beginPath(); c.moveTo(x,0);
-      c.bezierCurveTo(x+rand()*10-5,h*.32,x+rand()*10-5,h*.68,x+rand()*8-4,h); c.stroke();
+
+      const x=rand()*w;
+
+      c.strokeStyle=rand()>.5
+        ? 'rgba(74,45,28,.10)'
+        : 'rgba(253,228,192,.15)';
+
+      c.lineWidth=0.3+rand()*2.5;
+
+      c.beginPath();
+      c.moveTo(x,0);
+
+      c.bezierCurveTo(
+        x+rand()*10-5,h*.32,
+        x+rand()*10-5,h*.68,
+        x+rand()*8-4,h
+      );
+
+      c.stroke();
     }
   });
-  const floorTex = texture('floorTex', 1024, 1024, (c,w,h) => {
-    c.fillStyle='#9e876d'; c.fillRect(0,0,w,h);
+
+  // WOODEN FLOOR TEXTURE
+
+  const floorTex = texture('floorTex',1024,1024,(c,w,h)=>{
+
+    c.fillStyle='#9e876d';
+    c.fillRect(0,0,w,h);
+
     const widths=8;
+
     for(let i=0;i<widths;i++){
-      const x=i*w/widths, pw=w/widths-2;
-      c.fillStyle=['#b6a186','#c0aa8c','#ab977d','#c5af94'][i%4];
+
+      const x=i*w/widths;
+      const pw=w/widths-2;
+
+      c.fillStyle=[
+        '#b6a186',
+        '#c0aa8c',
+        '#ab977d',
+        '#c5af94'
+      ][i%4];
+
       c.fillRect(x+1,0,pw,h);
+
       for(let j=0;j<120;j++){
-        const px=x+rand()*pw; c.fillStyle=rand()>.5?'#6f5a4325':'#fff1d32b';
+
+        const px=x+rand()*pw;
+
+        c.fillStyle=rand()>.5
+          ? '#6f5a4325'
+          : '#fff1d32b';
+
         c.fillRect(px,0,.6+rand(),h);
       }
-      c.fillStyle='#74614c'; c.fillRect(x,((i%3)+1)*h/4,pw,2);
+
+      c.fillStyle='#74614c';
+      c.fillRect(x,((i%3)+1)*h/4,pw,2);
     }
   });
-  const carpet = texture('carpet', 1024, 1024, (c,w,h) => {
-    c.fillStyle='#9a9b91'; c.fillRect(0,0,w,h);
+
+  // CARPET TEXTURE
+
+  const carpet = texture('carpet',1024,1024,(c,w,h)=>{
+
+    c.fillStyle='#9a9b91';
+    c.fillRect(0,0,w,h);
+
     for(let i=0;i<90000;i++){
+
       const v=106+Math.floor(rand()*62);
-      c.fillStyle='rgba('+v+','+(v+2)+','+(v-3)+',.32)';
-      c.fillRect(rand()*w,rand()*h,1+rand()*2,1+rand()*2);
+
+      c.fillStyle=
+        'rgba('+v+','+(v+2)+','+(v-3)+',.32)';
+
+      c.fillRect(
+        rand()*w,
+        rand()*h,
+        1+rand()*2,
+        1+rand()*2
+      );
     }
-    c.strokeStyle='#6e746b'; c.lineWidth=13; c.strokeRect(27,27,w-54,h-54);
-    c.strokeStyle='#c1bfb1'; c.lineWidth=3; c.strokeRect(42,42,w-84,h-84);
+
+    c.strokeStyle='#6e746b';
+    c.lineWidth=13;
+    c.strokeRect(27,27,w-54,h-54);
+
+    c.strokeStyle='#c1bfb1';
+    c.lineWidth=3;
+    c.strokeRect(42,42,w-84,h-84);
   });
-  const leather = texture('leather', 256, 256, (c,w,h) => {
-    c.fillStyle='#a9a394'; c.fillRect(0,0,w,h);
+
+  // CHAIR UPHOLSTERY
+
+  const leather = texture('leather',256,256,(c,w,h)=>{
+
+    c.fillStyle='#a9a394';
+    c.fillRect(0,0,w,h);
+
     for(let i=0;i<12000;i++){
-      c.fillStyle=rand()>.5?'#ffffff14':'#39373015';
+
+      c.fillStyle=rand()>.5
+        ? '#ffffff14'
+        : '#39373015';
+
       c.fillRect(rand()*w,rand()*h,1,1);
     }
   });
-  const screen = texture('screen', 1024, 576, (c,w,h) => {
-    const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'#233c38');g.addColorStop(1,'#45635c');
-    c.fillStyle=g;c.fillRect(0,0,w,h);
-    c.fillStyle='#cbbb9e';c.fillRect(78,110,7,325);
-    c.fillStyle='#e7e4da'; c.font='28px Arial';c.fillText('NATURAL EXECUTIVE',112,165);
-    c.font='bold 62px Arial';c.fillText('Meeting Room',108,252);
-    c.font='25px Arial';c.fillText('Collaborate  /  Plan  /  Create',112,315);
-    c.strokeStyle='#cbbb9e'; c.lineWidth=2;
-    for(let i=0;i<5;i++){c.strokeRect(775+i*15,370-i*15,115,115);}
+
+  // MEETING MODE SCREEN
+
+  const screen = texture('screen',1024,576,(c,w,h)=>{
+
+    const g=c.createLinearGradient(0,0,w,h);
+
+    g.addColorStop(0,'#233c38');
+    g.addColorStop(1,'#45635c');
+
+    c.fillStyle=g;
+    c.fillRect(0,0,w,h);
+
+    c.fillStyle='#cbbb9e';
+    c.fillRect(78,110,7,325);
+
+    c.fillStyle='#e7e4da';
+
+    c.font='28px Arial';
+    c.fillText('NATURAL EXECUTIVE',112,165);
+
+    c.font='bold 62px Arial';
+    c.fillText('Meeting Room',108,252);
+
+    c.font='25px Arial';
+    c.fillText('Collaborate  /  Plan  /  Create',112,315);
+
+    c.strokeStyle='#cbbb9e';
+    c.lineWidth=2;
+
+    for(let i=0;i<5;i++){
+      c.strokeRect(775+i*15,370-i*15,115,115);
+    }
   });
-  // Decorative, simplified world map artwork (not for navigation).
-  const map = texture('map', 1400, 850, (c,w,h) => {
-    c.fillStyle='#e8e5dc';c.fillRect(0,0,w,h);
-    c.strokeStyle='#b6bdb5';c.lineWidth=1;
-    for(let x=100;x<w;x+=100){c.beginPath();c.moveTo(x,95);c.lineTo(x,750);c.stroke();}
-    for(let y=100;y<750;y+=85){c.beginPath();c.moveTo(50,y);c.lineTo(w-50,y);c.stroke();}
+
+  // DECORATIVE WORLD MAP
+
+  const map = texture('map',1400,850,(c,w,h)=>{
+
+    c.fillStyle='#e8e5dc';
+    c.fillRect(0,0,w,h);
+
+    c.strokeStyle='#b6bdb5';
+    c.lineWidth=1;
+
+    for(let x=100;x<w;x+=100){
+      c.beginPath();
+      c.moveTo(x,95);
+      c.lineTo(x,750);
+      c.stroke();
+    }
+
+    for(let y=100;y<750;y+=85){
+      c.beginPath();
+      c.moveTo(50,y);
+      c.lineTo(w-50,y);
+      c.stroke();
+    }
+
     let shapes=[
-      [[85,210],[155,140],[255,132],[325,165],[390,150],[448,197],[416,250],[360,269],[337,318],[290,342],[277,394],[235,376],[203,317],[144,306],[115,265]],
-      [[302,390],[347,370],[410,404],[452,472],[412,542],[385,607],[345,686],[318,612],[324,535],[289,472]],
-      [[438,108],[484,75],[538,109],[526,172],[478,200],[439,164]],
-      [[555,238],[580,185],[645,172],[682,198],[722,170],[760,202],[721,244],[674,260],[647,302],[593,287]],
-      [[593,306],[677,288],[734,329],[765,398],[726,480],[684,558],[630,513],[598,440],[561,379]],
-      [[727,211],[787,150],[882,115],[1004,120],[1135,153],[1248,210],[1292,270],[1210,310],[1140,300],[1105,367],[1048,365],[1025,440],[973,415],[924,359],[873,320],[846,390],[801,346],[760,285]],
-      [[1015,462],[1066,493],[1124,473],[1158,515],[1102,539],[1048,522]],
-      [[1081,566],[1130,550],[1190,565],[1217,608],[1175,654],[1110,638],[1050,616]],
+
+      [[85,210],[155,140],[255,132],[325,165],
+      [390,150],[448,197],[416,250],[360,269],
+      [337,318],[290,342],[277,394],[235,376],
+      [203,317],[144,306],[115,265]],
+
+      [[302,390],[347,370],[410,404],[452,472],
+      [412,542],[385,607],[345,686],[318,612],
+      [324,535],[289,472]],
+
+      [[438,108],[484,75],[538,109],[526,172],
+      [478,200],[439,164]],
+
+      [[555,238],[580,185],[645,172],[682,198],
+      [722,170],[760,202],[721,244],[674,260],
+      [647,302],[593,287]],
+
+      [[593,306],[677,288],[734,329],[765,398],
+      [726,480],[684,558],[630,513],[598,440],
+      [561,379]],
+
+      [[727,211],[787,150],[882,115],[1004,120],
+      [1135,153],[1248,210],[1292,270],[1210,310],
+      [1140,300],[1105,367],[1048,365],[1025,440],
+      [973,415],[924,359],[873,320],[846,390],
+      [801,346],[760,285]],
+
+      [[1015,462],[1066,493],[1124,473],
+      [1158,515],[1102,539],[1048,522]],
+
+      [[1081,566],[1130,550],[1190,565],
+      [1217,608],[1175,654],[1110,638],[1050,616]],
+
       [[1250,642],[1270,615],[1286,665],[1260,704]]
     ];
-    c.fillStyle='#72877c';c.strokeStyle='#596e64';c.lineWidth=2;
-    shapes.forEach(s=>{c.beginPath();s.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill();c.stroke();});
-    c.fillStyle='#354940';c.font='bold 45px Arial';c.textAlign='center';c.fillText('WORLD MAP',w/2,795);
-    c.font='18px Arial';c.fillText('GLOBAL PERSPECTIVE',w/2,828);
+
+    c.fillStyle='#72877c';
+    c.strokeStyle='#596e64';
+    c.lineWidth=2;
+
+    shapes.forEach(s=>{
+
+      c.beginPath();
+
+      s.forEach(([x,y],i)=>
+        i ? c.lineTo(x,y) : c.moveTo(x,y)
+      );
+
+      c.closePath();
+      c.fill();
+      c.stroke();
+    });
+
+    c.fillStyle='#354940';
+    c.font='bold 45px Arial';
+    c.textAlign='center';
+    c.fillText('WORLD MAP',w/2,795);
+
+    c.font='18px Arial';
+    c.fillText('GLOBAL PERSPECTIVE',w/2,828);
   });
 
-  const white='#f3f2ed', sage='#a5ada0', wood='#b99a78', grey='#666e65', metal='#333b38';
-  function entity(parent, pos='0 0 0', rot='0 0 0') {
+  // MATERIAL COLORS
+
+  const white='#f3f2ed';
+  const sage='#a5ada0';
+  const wood='#b99a78';
+  const grey='#666e65';
+  const metal='#333b38';
+
+  // GEOMETRY FUNCTIONS
+
+  function entity(parent,pos='0 0 0',rot='0 0 0'){
+
     const e=document.createElement('a-entity');
-    e.setAttribute('position',pos);e.setAttribute('rotation',rot);parent.appendChild(e);return e;
+
+    e.setAttribute('position',pos);
+    e.setAttribute('rotation',rot);
+
+    parent.appendChild(e);
+
+    return e;
   }
-  function box(parent,pos,w,h,d,color,tex=null,rot='0 0 0',extra={}) {
+
+  function box(
+    parent,pos,w,h,d,color,
+    tex=null,rot='0 0 0',extra={}
+  ){
+
     const e=document.createElement('a-box');
-    e.setAttribute('position',pos);e.setAttribute('rotation',rot);
-    e.setAttribute('width',w);e.setAttribute('height',h);e.setAttribute('depth',d);
-    e.setAttribute('material',{color:color,roughness:.76,metalness:0,...(tex?{src:tex}:{}),...extra});
-    e.setAttribute('shadow','cast: true; receive: true');parent.appendChild(e);return e;
+
+    e.setAttribute('position',pos);
+    e.setAttribute('rotation',rot);
+    e.setAttribute('width',w);
+    e.setAttribute('height',h);
+    e.setAttribute('depth',d);
+
+    e.setAttribute('material',{
+      color:color,
+      roughness:.76,
+      metalness:0,
+      ...(tex?{src:tex}:{}),
+      ...extra
+    });
+
+    e.setAttribute('shadow','cast: true; receive: true');
+
+    parent.appendChild(e);
+
+    return e;
   }
-  function cylinder(parent,pos,r,h,color,rot='0 0 0',extra={}) {
+
+  function cylinder(
+    parent,pos,r,h,color,
+    rot='0 0 0',extra={}
+  ){
+
     const e=document.createElement('a-cylinder');
-    e.setAttribute('position',pos);e.setAttribute('rotation',rot);
-    e.setAttribute('radius',r);e.setAttribute('height',h);e.setAttribute('segments-radial',24);
-    e.setAttribute('material',{color,roughness:.65,...extra});e.setAttribute('shadow','cast: true; receive: true');
-    parent.appendChild(e);return e;
+
+    e.setAttribute('position',pos);
+    e.setAttribute('rotation',rot);
+    e.setAttribute('radius',r);
+    e.setAttribute('height',h);
+    e.setAttribute('segments-radial',24);
+
+    e.setAttribute('material',{
+      color,
+      roughness:.65,
+      ...extra
+    });
+
+    e.setAttribute('shadow','cast: true; receive: true');
+
+    parent.appendChild(e);
+
+    return e;
   }
-  function plane(parent,pos,w,h,tex,rot='0 0 0') {
+
+  function plane(parent,pos,w,h,tex,rot='0 0 0'){
+
     const e=document.createElement('a-plane');
-    e.setAttribute('position',pos);e.setAttribute('rotation',rot);e.setAttribute('width',w);e.setAttribute('height',h);
-    e.setAttribute('material',{src:tex,shader:'flat',side:'front'});parent.appendChild(e);return e;
+
+    e.setAttribute('position',pos);
+    e.setAttribute('rotation',rot);
+    e.setAttribute('width',w);
+    e.setAttribute('height',h);
+
+    e.setAttribute('material',{
+      src:tex,
+      shader:'flat',
+      side:'front'
+    });
+
+    parent.appendChild(e);
+
+    return e;
   }
 
-  // Room envelope: 7.2 x 7.6 m, height 3.15 m, open front for the visitor.
+  // ROOM ENVELOPE
+  // 7.2 X 7.6 METERS
+  // HEIGHT 3.15 METERS
+
   box(room,'0 -0.06 0',7.2,.12,7.6,'#ffffff',floorTex);
-  box(room,'0 1.575 -3.8',7.2,3.15,.16,'#e3e0d7');
-  box(room,'-3.6 1.575 0',.16,3.15,7.6,'#e7e4db');
-  box(room,'3.6 1.575 0',.16,3.15,7.6,'#dedfd7');
-  for (const p of [
-    ['0 .065 -3.69',7.1,.13,.07],['-3.49 .065 0',.07,.13,7.45],['3.49 .065 0',.07,.13,7.45]
-  ]) box(room,p[0],p[1],p[2],p[3],'#8d7961');
 
-  // TV feature wall, oak cladding and low storage.
-  box(room,'0 1.58 -3.68',4.45,3.02,.09,'#ffffff',oak);
-  for(let i=0;i<13;i++){
-    let x=-3.35+i*.095;
-    box(room,x+' 1.57 -3.57',.058,3.08,.10,'#ffffff',oak);
-    box(room,(-x)+' 1.57 -3.57',.058,3.08,.10,'#ffffff',oak);
+  box(room,'0 1.575 -3.8',7.2,3.15,.16,'#e3e0d7');
+
+  box(room,'-3.6 1.575 0',.16,3.15,7.6,'#e7e4db');
+
+  box(room,'3.6 1.575 0',.16,3.15,7.6,'#dedfd7');
+
+  for(const p of [
+    ['0 .065 -3.69',7.1,.13,.07],
+    ['-3.49 .065 0',.07,.13,7.45],
+    ['3.49 .065 0',.07,.13,7.45]
+  ]){
+
+    box(room,p[0],p[1],p[2],p[3],'#8d7961');
   }
-  box(room,'0 1.75 -3.56',3.1,1.78,.11,'#242927',null,'0 0 0',{metalness:.2,roughness:.35});
-  plane(room,'0 1.75 -3.495',3.0,1.69,screen);
+
+  // TV FEATURE WALL
+
+  box(room,'0 1.58 -3.68',4.45,3.02,.09,'#ffffff',oak);
+
+  for(let i=0;i<13;i++){
+
+    let x=-3.35+i*.095;
+
+    box(
+      room,x+' 1.57 -3.57',
+      .058,3.08,.10,'#ffffff',oak
+    );
+
+    box(
+      room,(-x)+' 1.57 -3.57',
+      .058,3.08,.10,'#ffffff',oak
+    );
+  }
+
+  // SCREEN FRAME
+
+  box(
+    room,'0 1.75 -3.56',
+    3.1,1.78,.11,
+    '#242927',null,'0 0 0',
+    {metalness:.2,roughness:.35}
+  );
+
+  // INTERACTIVE PRESENTATION SLIDE
+
+  const slide=texture('review',1200,676,(c)=>{
+
+    c.fillStyle='#f6f2e6';
+    c.fillRect(0,0,1200,676);
+
+    c.fillStyle='#163e34';
+    c.fillRect(0,0,480,676);
+
+    c.fillStyle='#dfc99d';
+    c.font='28px Arial';
+    c.fillText('01   /   DESIGN REVIEW',43,80);
+
+    c.fillStyle='white';
+    c.font='bold 68px Arial';
+
+    c.fillText('Meeting',43,222);
+    c.fillText('room plan',43,298);
+
+    c.font='32px Arial';
+
+    c.fillText('7 seats',46,398);
+    c.fillText('Oak  /  Olive  /  Ivory',46,452);
+
+    // ARCHITECTURAL FLOOR PLAN
+
+    c.translate(838,338);
+
+    c.strokeStyle='#244338';
+    c.lineWidth=9;
+
+    c.strokeRect(-259,-283,518,566);
+
+    c.fillStyle='#244338';
+
+    c.fillRect(-112,-274,224,12);
+    c.fillRect(-26,-234,52,48);
+
+    c.fillStyle='#d0ae86';
+    c.fillRect(-76,-133,152,316);
+
+    c.fillStyle='#778659';
+
+    for(let y of [-90,24,138]){
+
+      for(let x of [-122,122]){
+
+        c.fillRect(x-22,y-24,44,48);
+      }
+    }
+  });
+
+  const displayPanel=plane(
+    room,'0 1.75 -3.495',
+    3.0,1.69,screen
+  );
+
+  // STORAGE UNIT
+
   box(room,'0 .30 -3.47',3.9,.42,.53,'#ffffff',oak);
+
   box(room,'0 .53 -3.47',3.97,.055,.57,white);
-  for(let i=0;i<4;i++) box(room,(-1.47+i*.98)+' .30 -3.195',.90,.34,.03,'#c3b49e');
+
+  for(let i=0;i<4;i++){
+
+    box(
+      room,(-1.47+i*.98)+' .30 -3.195',
+      .90,.34,.03,'#c3b49e'
+    );
+  }
+
   box(room,'0 .08 -3.47',3.6,.12,.39,metal);
 
-  // Right wall: large framed world map, centered at eye level.
-  const mapWall=entity(room,'3.475 1.73 -0.35','0 -90 0');
+  // RIGHT WALL AND WORLD MAP
+
+  const mapWall=entity(
+    room,'3.475 1.73 -0.35','0 -90 0'
+  );
+
   box(mapWall,'0 0 0',3.35,2.12,.07,'#ffffff',oak);
+
   box(mapWall,'0 0 .045',3.19,1.96,.025,'#d9d8d0');
+
   plane(mapWall,'0 0 .062',3.05,1.85,map);
-  // Left wall: warm timber panels separated by subtle dark joints.
+
+  // LEFT WALL WOODEN CLADDING
+
   box(room,'-3.49 1.42 -.1',.09,2.82,5.25,'#82705d');
+
   for(let i=0;i<7;i++){
-    box(room,'-3.425 1.42 '+(-2.34+i*.75),.09,2.78,.724,'#ffffff',oak);
+
+    box(
+      room,
+      '-3.425 1.42 '+(-2.34+i*.75),
+      .09,2.78,.724,
+      '#ffffff',oak
+    );
   }
+
   box(room,'-3.39 1.45 -.1',.025,.035,5.05,'#d2d1c8');
 
-  // Suspended ceiling, recessed central tray and LED strips.
+  // SUSPENDED CEILING
+
   box(room,'0 3.19 0',7.2,.12,7.6,'#f5f3ef');
+
   box(room,'0 3.02 -3.16',7.1,.22,1.12,white);
+
   box(room,'0 3.02 3.16',7.1,.22,1.12,white);
+
   box(room,'-3.03 3.02 0',1.04,.22,5.25,white);
+
   box(room,'3.03 3.02 0',1.04,.22,5.25,white);
-  const emissive={emissive:'#ffffff',emissiveIntensity:.9,roughness:.3};
-  box(room,'0 3.09 -2.57',5.03,.025,.06,'#ffffff',null,'0 0 0',emissive);
-  box(room,'0 3.09 2.57',5.03,.025,.06,'#ffffff',null,'0 0 0',emissive);
-  box(room,'-2.49 3.09 0',.06,.025,5.14,'#ffffff',null,'0 0 0',emissive);
-  box(room,'2.49 3.09 0',.06,.025,5.14,'#ffffff',null,'0 0 0',emissive);
-  // Linear LED fixtures above the table.
+
+  // HIDDEN LED LIGHTING
+
+  const emissive={
+    emissive:'#ffffff',
+    emissiveIntensity:.9,
+    roughness:.3
+  };
+
+  box(
+    room,'0 3.09 -2.57',
+    5.03,.025,.06,
+    '#ffffff',null,'0 0 0',emissive
+  );
+
+  box(
+    room,'0 3.09 2.57',
+    5.03,.025,.06,
+    '#ffffff',null,'0 0 0',emissive
+  );
+
+  box(
+    room,'-2.49 3.09 0',
+    .06,.025,5.14,
+    '#ffffff',null,'0 0 0',emissive
+  );
+
+  box(
+    room,'2.49 3.09 0',
+    .06,.025,5.14,
+    '#ffffff',null,'0 0 0',emissive
+  );
+
+  // LINEAR LED FIXTURES
+
   for(const z of [-1.45,1.05]){
-    box(room,'0 3.10 '+z,1.62,.08,.115,'#454945');
-    box(room,'0 3.049 '+z,1.50,.025,.082,'#ffffff',null,'0 0 0',emissive);
-  }
-  // Recessed downlights around the ceiling perimeter.
-  for(const x of [-3.02,3.02]) for(const z of [-2.40,-.80,.80,2.40]){
-    cylinder(room,x+' 2.902 '+z,.094,.028,'#666b65');
-    cylinder(room,x+' 2.881 '+z,.071,.017,'#ffffff','0 0 0',emissive);
-  }
-  for(const z of [-3.13,3.13]) for(const x of [-1.65,0,1.65]){
-    cylinder(room,x+' 2.902 '+z,.094,.028,'#666b65');
-    cylinder(room,x+' 2.881 '+z,.071,.017,'#ffffff','0 0 0',emissive);
+
+    box(
+      room,'0 3.10 '+z,
+      1.62,.08,.115,'#454945'
+    );
+
+    box(
+      room,'0 3.049 '+z,
+      1.50,.025,.082,
+      '#ffffff',null,'0 0 0',emissive
+    );
   }
 
-  // Administrative rug and white conference table.
-  box(room,'0 .017 .10',4.65,.035,5.80,'#ffffff',carpet);
-  box(room,'0 .755 .25',1.78,.09,3.70,white,null,'0 0 0',{roughness:.32});
+  // RECESSED SPOTLIGHTS
+
+  for(const x of [-3.02,3.02]){
+
+    for(const z of [-2.40,-.80,.80,2.40]){
+
+      cylinder(
+        room,x+' 2.902 '+z,
+        .094,.028,'#666b65'
+      );
+
+      cylinder(
+        room,x+' 2.881 '+z,
+        .071,.017,'#ffffff','0 0 0',emissive
+      );
+    }
+  }
+
+  for(const z of [-3.13,3.13]){
+
+    for(const x of [-1.65,0,1.65]){
+
+      cylinder(
+        room,x+' 2.902 '+z,
+        .094,.028,'#666b65'
+      );
+
+      cylinder(
+        room,x+' 2.881 '+z,
+        .071,.017,'#ffffff','0 0 0',emissive
+      );
+    }
+  }
+
+  // CARPET AND CONFERENCE TABLE
+
+  box(
+    room,'0 .017 .10',
+    4.65,.035,5.80,
+    '#ffffff',carpet
+  );
+
+  box(
+    room,'0 .755 .25',
+    1.78,.09,3.70,
+    white,null,'0 0 0',
+    {roughness:.32}
+  );
+
   box(room,'0 .699 .25',1.72,.045,3.63,'#d8d6cc');
+
   for(const z of [-1.12,1.64]){
-    box(room,'0 .36 '+z,.92,.64,.20,'#ffffff',oak);
-    box(room,'0 .045 '+z,1.16,.075,.33,metal);
-  }
-  box(room,'0 .81 .25',.29,.025,1.35,'#d5d7d0',null,'0 0 0',{metalness:.3,roughness:.4});
-  for(const z of [-.11,.60]) box(room,'0 .831 '+z,.17,.012,.25,metal);
 
-  // Books, notebooks and pens on the white tabletop.
+    box(
+      room,'0 .36 '+z,
+      .92,.64,.20,'#ffffff',oak
+    );
+
+    box(
+      room,'0 .045 '+z,
+      1.16,.075,.33,metal
+    );
+  }
+
+  // TABLE POWER CONNECTIONS
+
+  box(
+    room,'0 .81 .25',
+    .29,.025,1.35,
+    '#d5d7d0',null,'0 0 0',
+    {metalness:.3,roughness:.4}
+  );
+
+  for(const z of [-.11,.60]){
+
+    box(room,'0 .831 '+z,.17,.012,.25,metal);
+  }
+
+  // BOOKS AND NOTEBOOKS
+
   function book(x,z,w,d,h,cover,angle,y=.8){
-    const g=entity(room,x+' '+(y+h/2)+' '+z,'0 '+angle+' 0');
+
+    const g=entity(
+      room,
+      x+' '+(y+h/2)+' '+z,
+      '0 '+angle+' 0'
+    );
+
     box(g,'0 0 0',w*.97,h*.79,d*.96,'#eadfca');
+
     box(g,'0 '+(-h*.46)+' 0',w,h*.08,d,cover);
+
     box(g,'0 '+(h*.46)+' 0',w,h*.08,d,cover);
+
     box(g,(-w*.48)+' 0 0',.012,h,d,cover);
-    box(g,'0 '+(h*.51)+' 0',w*.64,.002,d*.026,'#d8c8a8');
+
+    box(
+      g,'0 '+(h*.51)+' 0',
+      w*.64,.002,d*.026,'#d8c8a8'
+    );
   }
+
   book(-.49,-.83,.25,.34,.035,'#697c71',-7);
+
   book(.48,.78,.24,.31,.033,'#9d856a',12);
+
   book(.44,.78,.23,.29,.025,'#52645a',-5,.833);
+
   book(-.52,1.22,.22,.30,.022,'#777970',8);
+
   book(.48,-.75,.23,.32,.025,'#d2bda4',-10);
-  for(const [x,z] of [[-.67,-.83],[.65,.8],[-.69,1.25]]){
-    cylinder(room,x+' .811 '+z,.007,.145,'#3b413d','0 0 90');
+
+  // PENS
+
+  for(const [x,z] of [
+    [-.67,-.83],
+    [.65,.8],
+    [-.69,1.25]
+  ]){
+
+    cylinder(
+      room,x+' .811 '+z,
+      .007,.145,'#3b413d','0 0 90'
+    );
   }
 
-  // Six matching visitor chairs and one distinct executive chair.
+  // OLIVE GREEN OFFICE CHAIRS
+
   function chair(x,z,angle,executive=false){
-    const g=entity(room,x+' .035 '+z,'0 '+angle+' 0');
-    const col=executive?'#354840':'#ffffff';
-    const seat=executive?'#354840':'#ffffff';
-    const width=executive?.62:.53, depth=executive?.58:.50;
-    const backHeight=executive?.77:.46;
-    cylinder(g,'0 .22 0',.045,.33,metal,'0 0 0',{metalness:.55,roughness:.35});
+
+    const g=entity(
+      room,
+      x+' .035 '+z,
+      '0 '+angle+' 0'
+    );
+
+    const col=executive ? '#354840' : '#aac281';
+
+    const seat=executive ? '#354840' : '#aac281';
+
+    const width=executive ? .62 : .53;
+
+    const depth=executive ? .58 : .50;
+
+    const backHeight=executive ? .77 : .46;
+
+    // METAL BASE
+
+    cylinder(
+      g,'0 .22 0',
+      .045,.33,metal,
+      '0 0 0',
+      {metalness:.55,roughness:.35}
+    );
+
     for(let i=0;i<5;i++){
-      const a=i*Math.PI*2/5;
-      const arm=entity(g,'0 .068 0','0 '+(i*72)+' 0');
+
+      const arm=entity(
+        g,'0 .068 0',
+        '0 '+(i*72)+' 0'
+      );
+
       box(arm,'0 0 .15',.051,.040,.34,metal);
-      cylinder(arm,'0 -.025 .31',.036,.045,'#343634','90 0 0');
+
+      cylinder(
+        arm,'0 -.025 .31',
+        .036,.045,'#343634','90 0 0'
+      );
     }
-    // Padded seat and gently inclined back.
-    box(g,'0 .47 0',width,.12,depth,seat,executive?null:leather);
-    box(g,'0 .415 0',width*.93,.045,depth*.90,'#454b45');
-    box(g,'0 .66 -.245',.06,.42,.045,metal,'-8 0 0');
-    box(g,'0 '+(.53+backHeight*.5)+' -.23',width,.79*backHeight+.08,.095,col,executive?null:leather,'-8 0 0',{roughness:.92});
-    box(g,'0 '+(.54+backHeight*.5)+' -.176',width*.89,.71*backHeight+.05,.028,executive?'#475d52':'#b6b0a2',null,'-8 0 0');
-    // Upholstery seams and slim armrests.
+
+    // PADDED SEAT
+
+    box(
+      g,'0 .47 0',
+      width,.12,depth,
+      seat,executive ? null : leather
+    );
+
+    box(
+      g,'0 .415 0',
+      width*.93,.045,depth*.90,
+      '#454b45'
+    );
+
+    box(
+      g,'0 .66 -.245',
+      .06,.42,.045,
+      metal,'-8 0 0'
+    );
+
+    // BACKREST
+
+    box(
+      g,
+      '0 '+(.53+backHeight*.5)+' -.23',
+      width,.79*backHeight+.08,.095,
+      col,
+      executive ? null : leather,
+      '-8 0 0',
+      {roughness:.92}
+    );
+
+    box(
+      g,
+      '0 '+(.54+backHeight*.5)+' -.176',
+      width*.89,.71*backHeight+.05,.028,
+      executive ? '#475d52' : '#899861',
+      null,'-8 0 0'
+    );
+
+    // ARMRESTS
+
     for(const sign of [-1,1]){
-      box(g,(sign*(width/2-.025))+' '+(.54+backHeight*.5)+' -.176',.008,.66*backHeight,.01,executive?'#829285':'#827d72',null,'-8 0 0');
-      box(g,(sign*(width/2+.02))+' .59 -.02',.045,.20,.045,metal);
-      box(g,(sign*(width/2+.02))+' .70 -.02',.073,.045,.32,executive?'#34463d':'#8f8b80');
+
+      box(
+        g,
+        (sign*(width/2-.025))+' '+
+        (.54+backHeight*.5)+' -.176',
+        .008,.66*backHeight,.01,
+        executive ? '#829285' : '#827d72',
+        null,'-8 0 0'
+      );
+
+      box(
+        g,
+        (sign*(width/2+.02))+' .59 -.02',
+        .045,.20,.045,metal
+      );
+
+      box(
+        g,
+        (sign*(width/2+.02))+' .70 -.02',
+        .073,.045,.32,
+        executive ? '#34463d' : '#687549'
+      );
     }
-    if(executive) box(g,'0 1.17 -.30',.46,.13,.12,'#354840',null,'-8 0 0');
+
+    if(executive){
+
+      box(
+        g,'0 1.17 -.30',
+        .46,.13,.12,
+        '#354840',null,'-8 0 0'
+      );
+    }
   }
+
+  // SIX GUEST CHAIRS
+
   for(const z of [-.96,.25,1.46]){
-    chair(-1.42,z,90);  // Left: faces the table
-    chair(1.42,z,-90);  // Right: faces the table
-  }
-  chair(0,-2.13,0,true); // Manager: faces the meeting table
 
-  // Decorative plant in the front corner.
-  cylinder(room,'-2.77 .22 2.55',.27,.44,'#c6bfae');
-  cylinder(room,'-2.77 .45 2.55',.235,.035,'#645b48');
+    chair(-1.42,z,90);
+
+    chair(1.42,z,-90);
+  }
+
+  // EXECUTIVE CHAIR
+
+  chair(0,-2.13,0,true);
+
+  // ORIGINAL DECORATIVE PLANT
+
+  cylinder(
+    room,'-2.77 .22 2.55',
+    .27,.44,'#c6bfae'
+  );
+
+  cylinder(
+    room,'-2.77 .45 2.55',
+    .235,.035,'#645b48'
+  );
+
   for(let i=0;i<8;i++){
-    const a=i*45, g=entity(room,'-2.77 .42 2.55','0 '+a+' 0');
-    cylinder(g,'0 .32 .04',.015,.64,'#687b57','-10 0 0');
+
+    const a=i*45;
+
+    const g=entity(
+      room,'-2.77 .42 2.55',
+      '0 '+a+' 0'
+    );
+
+    cylinder(
+      g,'0 .32 .04',
+      .015,.64,'#687b57','-10 0 0'
+    );
+
     const leaf=document.createElement('a-sphere');
+
     leaf.setAttribute('position','0 .59 .21');
+
     leaf.setAttribute('scale','.12 .26 .035');
+
     leaf.setAttribute('rotation','-35 0 0');
-    leaf.setAttribute('color',i%2?'#718667':'#899b74');g.appendChild(leaf);
+
+    leaf.setAttribute(
+      'color',
+      i%2 ? '#718667' : '#899b74'
+    );
+
+    g.appendChild(leaf);
   }
 
-  // Mobile-friendly walking buttons, using the current viewing direction.
-  let movement=null;
-  document.querySelectorAll('#move button').forEach(btn=>{
-    btn.addEventListener('pointerdown',e=>{e.preventDefault();btn.setPointerCapture(e.pointerId);movement=btn.dataset.dir;});
-    ['pointerup','pointercancel','lostpointercapture'].forEach(event=>btn.addEventListener(event,()=>movement=null));
-  });
-  scene.addEventListener('enter-vr',()=>{document.getElementById('move').style.display='none';document.getElementById('help').style.display='none';});
-  scene.addEventListener('exit-vr',()=>{document.getElementById('move').style.display='grid';document.getElementById('help').style.display='block';});
-  let last=performance.now();
-  function move(t){
-    const dt=Math.min((t-last)/1000,.05);last=t;
-    if(movement&&camera.object3D&&camera.components.camera){
-      const dir=new THREE.Vector3();camera.object3D.getWorldDirection(dir);
-      // A camera looks down its local negative Z axis.
-      camera.components.camera.camera.getWorldDirection(dir);
-      dir.y=0;dir.normalize();
-      const right=new THREE.Vector3().crossVectors(dir,new THREE.Vector3(0,1,0));
-      const v=movement==='forward'?dir:movement==='back'?dir.negate():movement==='left'?right.negate():right;
-      camera.object3D.position.addScaledVector(v,1.6*dt);
+  // NEW INDOOR PLANTS BESIDE THE SCREEN
+
+  for(const x of [-2.56,2.56]){
+
+    const pot=entity(room,x+' 0 -2.88');
+
+    cylinder(
+      pot,'0 .27 0',
+      .25,.54,'#e9dfcd'
+    );
+
+    cylinder(
+      pot,'0 .55 0',
+      .23,.02,'#595044'
+    );
+
+    for(let j=0;j<15;j++){
+
+      const branch=entity(
+        pot,'0 .54 0',
+        '0 '+j*137+' 0'
+      );
+
+      const leaf=document.createElement('a-sphere');
+
+      leaf.setAttribute(
+        'position',
+        '0 '+(.29+j*.022)+' .16'
+      );
+
+      leaf.setAttribute(
+        'rotation',
+        (40-j*2.6)+' 0 0'
+      );
+
+      leaf.setAttribute(
+        'scale',
+        '.092 '+(.36+j*.021)+' .034'
+      );
+
+      leaf.setAttribute(
+        'color',
+        ['#759656','#52764e','#98ae70'][j%3]
+      );
+
+      branch.appendChild(leaf);
     }
+  }
+
+  // SMART LIGHTING AND PRESENTATION MODES
+
+  const toggle=document.getElementById('mode');
+
+  let presenting=false;
+
+  let level=1;
+
+  let fade;
+
+  function setupModes(){
+
+    const lights=Array.from(
+      scene.querySelectorAll('a-light'),
+      el=>[el,el.getAttribute('light').intensity]
+    );
+
+    const bulbs=Array.from(
+      room.querySelectorAll('a-cylinder,a-box')
+    ).filter(el=>{
+
+      const y=el.object3D.position.y;
+
+      return Math.abs(y-2.881)<.001 ||
+             Math.abs(y-3.049)<.001;
+    });
+
+    toggle.disabled=false;
+
+    toggle.onclick=()=>{
+
+      presenting=!presenting;
+
+      toggle.textContent=presenting
+        ? 'Return to meeting'
+        : 'Start presentation';
+
+      // CHANGE THE DISPLAY SCREEN
+
+      displayPanel.setAttribute(
+        'material',
+        'src',
+        presenting ? slide : screen
+      );
+
+      cancelAnimationFrame(fade);
+
+      const start=performance.now();
+
+      const from=level;
+
+      const to=presenting ? .29 : 1;
+
+      // GRADUAL LIGHTING TRANSITION
+
+      function step(now){
+
+        const t=Math.max(
+          0,
+          Math.min(1,(now-start)/800)
+        );
+
+        level=from+(to-from)*t*t*(3-2*t);
+
+        for(const [el,value] of lights){
+
+          el.setAttribute(
+            'light',
+            'intensity',
+            value*level
+          );
+        }
+
+        for(const el of bulbs){
+
+          el.setAttribute(
+            'material',
+            'emissiveIntensity',
+            .9*level**4
+          );
+        }
+
+        if(t<1){
+
+          fade=requestAnimationFrame(step);
+        }
+      }
+
+      fade=requestAnimationFrame(step);
+    };
+  }
+
+  if(scene.hasLoaded){
+
+    setupModes();
+
+  } else {
+
+    scene.addEventListener(
+      'loaded',
+      setupModes,
+      {once:true}
+    );
+  }
+
+  // MOBILE MOVEMENT CONTROLS
+
+  let movement=null;
+
+  document.querySelectorAll('#move button').forEach(btn=>{
+
+    btn.addEventListener('pointerdown',e=>{
+
+      e.preventDefault();
+
+      btn.setPointerCapture(e.pointerId);
+
+      movement=btn.dataset.dir;
+    });
+
+    [
+      'pointerup',
+      'pointercancel',
+      'lostpointercapture'
+
+    ].forEach(event=>{
+
+      btn.addEventListener(
+        event,
+        ()=>movement=null
+      );
+    });
+  });
+
+  // VR MODE CONTROLS
+
+  scene.addEventListener('enter-vr',()=>{
+
+    document.getElementById('move').style.display='none';
+
+    document.getElementById('help').style.display='none';
+  });
+
+  scene.addEventListener('exit-vr',()=>{
+
+    document.getElementById('move').style.display='grid';
+
+    document.getElementById('help').style.display='block';
+  });
+
+  // CAMERA MOVEMENT
+
+  let last=performance.now();
+
+  function move(t){
+
+    const dt=Math.min((t-last)/1000,.05);
+
+    last=t;
+
+    if(
+      movement &&
+      camera.object3D &&
+      camera.components.camera
+    ){
+
+      const dir=new THREE.Vector3();
+
+      camera.components.camera.camera.getWorldDirection(dir);
+
+      dir.y=0;
+
+      dir.normalize();
+
+      const right=new THREE.Vector3()
+        .crossVectors(
+          dir,
+          new THREE.Vector3(0,1,0)
+        )
+        .normalize();
+
+      const v=
+        movement==='forward' ? dir :
+        movement==='back' ? dir.negate() :
+        movement==='left' ? right.negate() :
+        right;
+
+      camera.object3D.position.addScaledVector(
+        v,1.6*dt
+      );
+    }
+
     requestAnimationFrame(move);
   }
+
   requestAnimationFrame(move);
+
   </script>
+
 </body>
 </html>
